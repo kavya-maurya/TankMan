@@ -1,0 +1,48 @@
+```html
+<div class="tank-widget">
+
+    <div class="tank-header">
+        <span>LIVE TANK LEVEL</span>
+        <span class="live-status">● LIVE</span>
+    </div>
+
+    <div class="tank-container">
+
+        <div class="tank">
+
+            <div class="water" id="water">
+                <div class="wave wave-one"></div>
+                <div class="wave wave-two"></div>
+            </div>
+
+            <div class="tank-glass"></div>
+
+            <div class="tank-shine"></div>
+
+        </div>
+
+        <div class="tank-percentage" id="percentage">
+            72%
+        </div>
+
+    </div>
+
+    <div class="tank-details">
+        <div>
+            <span class="detail-label">Current Level</span>
+            <strong id="level-text">72%</strong>
+        </div>
+
+        <div>
+            <span class="detail-label">Tank Capacity</span>
+            <strong>500 Litres</strong>
+        </div>
+    </div>
+
+    <div class="tank-controls">
+        <button onclick="changeWater(20)">Fill</button>
+        <button onclick="changeWater(-20)">Drain</button>
+    </div>
+
+</div>
+```
