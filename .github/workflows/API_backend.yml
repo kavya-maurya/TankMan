@@ -1,0 +1,51 @@
+name: Deploy TankMan API
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'API/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy API to VPS
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            set -e
+
+            cd /var/www/html/TankMan
+
+            git pull origin master
+
+            cd API
+
+            npm install
+
+            pm2 restart tankman-api
+
+            echo "API deployment completed successfully."
+
+      - name: Send Success Notification
+        if: success()
+        run: |
+          curl -H "Title: 🚀 TankMan API Deployed" \
+               -H "Priority: high" \
+               -d "TankMan API successfully deployed to VPS." \
+               https://ntfy.sh/tankman269
+
+      - name: Send Failure Notification
+        if: failure()
+        run: |
+          curl -H "Title: ❌ TankMan API Deployment Failed" \
+               -H "Priority: urgent" \
+               -d "API deployment failed. Check GitHub Actions logs." \
+               https://ntfy.sh/tankman269
