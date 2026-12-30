@@ -1,0 +1,45 @@
+name: Deploy TankMan Web Dashboard
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'Web_App_Dashboard/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy Dashboard to VPS
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            set -e
+
+            cd /var/www/html/TankMan
+
+            git pull origin master
+
+            echo "Dashboard deployment completed successfully."
+
+      - name: Send Success Notification
+        if: success()
+        run: |
+          curl -H "Title: 🚀 TankMan Dashboard Deployed" \
+               -H "Priority: high" \
+               -d "Web dashboard successfully deployed to VPS." \
+               https://ntfy.sh/tankman269
+
+      - name: Send Failure Notification
+        if: failure()
+        run: |
+          curl -H "Title: ❌ TankMan Dashboard Deployment Failed" \
+               -H "Priority: urgent" \
+               -d "Dashboard deployment failed. Check GitHub Actions logs." \
+               https://ntfy.sh/tankman269
